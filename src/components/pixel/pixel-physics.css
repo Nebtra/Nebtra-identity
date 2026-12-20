@@ -1,0 +1,213 @@
+/* Reusable Pixel Physics System showcase styles for the Brand Identity Playbook */
+
+.px-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+}
+
+.px-stage-pane {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-hairline);
+  min-width: 0;
+}
+
+.px-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-hairline);
+  background-color: var(--bg-elevated);
+}
+
+.px-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.px-tab {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out);
+}
+
+.px-tab:hover {
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.px-tab.active {
+  background-color: var(--ink-primary);
+  color: var(--bg-canvas);
+  border-color: var(--ink-primary);
+}
+
+.px-canvas-surface {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 460px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 220ms var(--ease-out);
+}
+
+.px-canvas-surface.is-light {
+  background-color: #f4f3ef;
+  color: #111214;
+}
+
+.px-canvas-surface.is-dark {
+  background-color: #111214;
+  color: #f4f3ef;
+}
+
+.px-canvas-fill {
+  width: 100%;
+  height: 100%;
+}
+
+.px-canvas-hint {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.px-meta-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px;
+  gap: 20px;
+  min-width: 0;
+}
+
+.px-meta-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.px-scene-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-signal-ink);
+}
+
+.px-scene-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ink-primary);
+}
+
+.px-scene-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.px-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border-hairline);
+  border-left: 1px solid var(--border-hairline);
+}
+
+.px-spec-cell {
+  padding: 12px;
+  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.px-spec-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.px-spec-val {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.px-code-box {
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-elevated);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-primary);
+  overflow-x: auto;
+  margin: 0;
+  white-space: pre;
+}
+
+.px-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 980px) {
+  .px-showcase {
+    grid-template-columns: 1fr;
+  }
+
+  .px-stage-pane {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .px-canvas-surface {
+    flex: none;
+    min-height: 0;
+    height: 360px;
+  }
+}
+
+@media (max-width: 520px) {
+  .px-canvas-surface {
+    height: 300px;
+    padding: 12px;
+  }
+}

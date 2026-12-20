@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ArrowLeft,
   Check,
   Copy,
   Download,
@@ -28,7 +27,7 @@ import { NebtraLockup, NebtraMark } from './components/NebtraLogo';
 import { LogoMotionStudio } from './components/LogoMotionStudio';
 import { FacetedModularPattern, GenerativeMeshPattern } from './components/BrandPatterns';
 import { TelemetryDeck, type TelemetryLogEntry } from './components/TelemetryDeck';
-import { NebtraLandingPage } from './components/landing/NebtraLandingPage';
+import { PixelPhysicsShowcase } from './components/pixel/PixelPhysicsShowcase';
 
 function formatTimestamp(): string {
   const now = new Date();
@@ -36,14 +35,6 @@ function formatTimestamp(): string {
 }
 
 export function App() {
-  const [viewMode, setViewMode] = useState<'landing' | 'system'>(() => {
-    if (typeof window === 'undefined') return 'landing';
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('view') === 'system' || window.location.hash === '#system') {
-      return 'system';
-    }
-    return 'landing';
-  });
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [swissGrid, setSwissGrid] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -123,19 +114,6 @@ export function App() {
     pushLog('THEME', `Switched studio theme → ${next === 'light' ? 'LIGHT (ALABASTER)' : 'DARK (OBSIDIAN)'}`);
   };
 
-  const handleSwitchView = useCallback((next: 'landing' | 'system') => {
-    setViewMode(next);
-    const url = new URL(window.location.href);
-    url.hash = '';
-    if (next === 'system') {
-      url.searchParams.set('view', 'system');
-    } else {
-      url.searchParams.delete('view');
-    }
-    window.history.replaceState({}, '', url.toString());
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
-
   const handleCopyText = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -178,16 +156,6 @@ export function App() {
   const passAALarge = contrastRatio >= 3.0;
   const passAAA = contrastRatio >= 7.0;
 
-  if (viewMode === 'landing') {
-    return (
-      <NebtraLandingPage
-        theme={theme}
-        onToggleTheme={() => handleSetTheme(theme === 'light' ? 'dark' : 'light')}
-        onOpenBrandSystem={() => handleSwitchView('system')}
-      />
-    );
-  }
-
   return (
     <div className="nebtra-app">
       {/* STICKY SWISS OS HEADER */}
@@ -212,6 +180,9 @@ export function App() {
             <a href="#motion-reel" className="nav-link">
               <span className="nav-num">02.5</span> Motion
             </a>
+            <a href="#pixel-physics" className="nav-link">
+              <span className="nav-num">02.6</span> Pixels
+            </a>
             <a href="#palette" className="nav-link">
               <span className="nav-num">03</span> Palette
             </a>
@@ -222,22 +193,11 @@ export function App() {
               <span className="nav-num">05</span> Assets
             </a>
             <a href="#telemetry" className="nav-link">
-              <span className="nav-num">06</span> OS Telemetry
+              <span className="nav-num">06</span> Telemetry
             </a>
           </nav>
 
           <div className="header-actions">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => handleSwitchView('landing')}
-              style={{ padding: '6px 10px', fontSize: 11 }}
-              title="Back to NEBTRA Demo Landing Page"
-            >
-              <ArrowLeft size={13} />
-              Demo Landing
-            </button>
-
             <div className="sys-pill tabular">
               <span className="pulse-dot" />
               <span>[NEBTRA_SYS_v2.0]</span>
@@ -807,6 +767,29 @@ export function App() {
             </div>
 
             <LogoMotionStudio
+              siteTheme={theme}
+              onPushLog={pushLog}
+              onShowToast={showToast}
+            />
+          </div>
+        </section>
+
+        {/* SECTION 02.6 — INTERACTIVE PIXEL PHYSICS SYSTEM */}
+        <section id="pixel-physics" className="brand-section">
+          <div className="container">
+            <div className="section-header">
+              <div>
+                <div className="section-kicker">02.6 / REUSABLE INTERACTIVE COMPONENT</div>
+                <h2 className="section-title">Pixel Physics System</h2>
+              </div>
+              <div className="section-meta">
+                Real-time mathematical pixel-grid engine built for NEBTRA web experiences: 4 reusable scenes
+                (<code className="mono">49×41</code> logical grid, spring repulsion, morph transitions, Light/Dark sync,
+                and reduced-motion accessibility).
+              </div>
+            </div>
+
+            <PixelPhysicsShowcase
               siteTheme={theme}
               onPushLog={pushLog}
               onShowToast={showToast}

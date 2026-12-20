@@ -7,21 +7,21 @@ import {
   type SceneId,
 } from './pixelScenes';
 
-interface PixelStageCanvasProps {
+export interface PixelStageCanvasProps {
   sceneId: SceneId;
   theme: 'light' | 'dark';
   className?: string;
+  /** Increment to replay the ~1.25s scatter-to-grid assembly animation */
+  reassembleKey?: number;
+  /** Disable initial scatter animation on compact embeds */
   compact?: boolean;
 }
 
 interface Particle {
-  /** Current normalized grid coordinate (ALWAYS relative to live offsetX/offsetY/cell) */
   gx: number;
   gy: number;
-  /** Target logical grid coordinate */
   tgx: number;
   tgy: number;
-  /** Velocity in logical grid units per second */
   vgx: number;
   vgy: number;
   tone: PixelTone;
@@ -57,10 +57,6 @@ function pseudoRandom(seed: number): number {
   return x - Math.floor(x);
 }
 
-/**
- * Computes exact centered bounding-box alignment in logical grid space so every
- * scene (01–04) is mathematically centered inside the pixel frame.
- */
 function getCenteredTargets(id: SceneId) {
   const raw = getScenePixels(id);
   if (raw.length === 0) return raw;
@@ -78,28 +74,23 @@ function getCenteredTargets(id: SceneId) {
 
   const targetCenterX = (GRID_COLS - 1) / 2;
   const targetCenterY = (GRID_ROWS - 1) / 2;
-  const currentCenterX = (minX + maxX) / 2;
-  const currentCenterY = (minY + maxY) / 2;
-  const shiftX = Math.round(targetCenterX - currentCenterX);
-  const shiftY = Math.round(targetCenterY - currentCenterY);
+  const shiftX = Math.round(targetCenterX - (minX + maxX) / 2);
+  const shiftY = Math.round(targetCenterY - (minY + maxY) / 2);
 
-  return raw.map((p) => ({
-    ...p,
-    gx: p.gx + shiftX,
-    gy: p.gy + shiftY,
-  }));
+  return raw.map((p) => ({ ...p, gx: p.gx + shiftX, gy: p.gy + shiftY }));
 }
 
 /**
- * Interactive mathematical pixel-physics canvas.
- * Stores all physics coordinates in logical grid space (0..GRID_COLS, 0..GRID_ROWS)
- * and projects to live canvas pixels on every frame — guaranteeing exact centering
- * across resizes, DPR changes, React StrictMode double-mounts, and scene morphs.
+ * Reusable NEBTRA Interactive Pixel-Physics Canvas.
+ * Stores all simulation state in normalized logical grid coordinates (49x41)
+ * so every scene stays mathematically centered across resizes, DPR changes,
+ * StrictMode double-mounts, and theme switches.
  */
 export const PixelStageCanvas: React.FC<PixelStageCanvasProps> = ({
   sceneId,
   theme,
   className,
+  reassembleKey = 0,
   compact = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -113,7 +104,7 @@ export const PixelStageCanvas: React.FC<PixelStageCanvasProps> = ({
   });
   const metricsRef = useRef({
     width: 640,
-    height: 560,
+    height: 520,
     cell: 12,
     offsetX: 0,
     offsetY: 0,
@@ -193,6 +184,13 @@ export const PixelStageCanvas: React.FC<PixelStageCanvasProps> = ({
       applySceneTargets(sceneId, false);
     }
   }, [sceneId]);
+
+  // Replay scatter-to-grid assembly whenever reassembleKey increments
+  useEffect(() => {
+    if (reassembleKey > 0 && particlesRef.current.length > 0 && !prefersReducedRef.current) {
+      applySceneTargets(sceneIdRef.current, true);
+    }
+  }, [reassembleKey]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -291,7 +289,6 @@ export const PixelStageCanvas: React.FC<PixelStageCanvasProps> = ({
       const pointer = pointerRef.current;
       const isSignal = sceneIdRef.current === 'signal';
 
-      // Spring physics tuned in logical grid units (device-size independent!)
       const stiffness = 135;
       const damping = Math.exp(-14.5 * dt);
       const forceRadius = 6.5;
@@ -365,7 +362,12 @@ export const PixelStageCanvas: React.FC<PixelStageCanvasProps> = ({
   return (
     <canvas
       ref={canvasRef}
-      className={`nb-pixel-canvas ${className ?? ''}`}
+      className={className}
+      style={{
+        display: 'block',
+        cursor: 'crosshair',
+        touchAction: 'none',
+      }}
       onPointerMove={updatePointer}
       onPointerDown={updatePointer}
       onPointerLeave={() => {
